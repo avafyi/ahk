@@ -1,0 +1,7 @@
+# Ignore everything by default. This repo currently tracks only the main startup remap.
+*
+
+!.gitignore
+!LICENSE
+!startup/
+!startup/ESDF-remap.ahk

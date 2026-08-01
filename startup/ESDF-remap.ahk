@@ -27,6 +27,9 @@ AltRemapAltTabMode := false
 AutoClicking := false
 AutoClickWindowTitle := ""
 AutoClickButton := "LButton"
+GameSuspendHotkeys := Map()
+ActiveSuspendHotkey := ""
+SetTimer UpdateSuspendHotkey, 250
 
 
 ; -----------------------------------------------------------------------------
@@ -172,6 +175,9 @@ IsOtherGame() {
 ; ------------------------------- AVORION -------------------------------
 
 #HotIf WinActive("ahk_exe Avorion.exe")
+
+; GameSuspendHotkey("ahk_exe Avorion.exe", "F4") ; Override suspend key
+; GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 
 ; Alternate Esc
 *XButton2::Esc
@@ -557,10 +563,6 @@ x::Shift
 
 #HotIf IsESDFGame() || IsOtherGame()
 
-#SuspendExempt
-F3::Suspend()
-#SuspendExempt False                                                                                                                                     
-
 NumpadEnter::Enter
 ;*Left::LButton
 ;XButton1::Send "{e down}"
@@ -673,6 +675,45 @@ ReloadOnSave() {
         Reload()
     else
         Run Format('"{1}" /validate "{2}"', A_AhkPath, A_ScriptFullPath)
+}
+
+UpdateSuspendHotkey() {
+    global ActiveSuspendHotkey
+
+    suspendHotkey := GetActiveSuspendHotkey()
+    if suspendHotkey = ActiveSuspendHotkey
+        return
+
+    if ActiveSuspendHotkey
+        Hotkey ActiveSuspendHotkey, "Off"
+
+    ActiveSuspendHotkey := suspendHotkey
+
+    if ActiveSuspendHotkey
+        Hotkey ActiveSuspendHotkey, ToggleSuspend, "On S"
+}
+
+GameSuspendHotkey(windowTitle, hotkey) {
+    global GameSuspendHotkeys
+    GameSuspendHotkeys[windowTitle] := hotkey
+}
+
+GetActiveSuspendHotkey() {
+    global GameSuspendHotkeys
+
+    for windowTitle, hotkey in GameSuspendHotkeys {
+        if WinActive(windowTitle)
+            return hotkey
+    }
+
+    if !(IsESDFGame() || IsOtherGame())
+        return ""
+
+    return "F3"
+}
+
+ToggleSuspend(*) {
+    Suspend()
 }
 
 AutoClickStart(windowTitle := "", interval := 10, toggle := false, button := "LButton") {

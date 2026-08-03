@@ -3,5 +3,6 @@
 
 !.gitignore
 !LICENSE
+!AGENTS.md
 !startup/
 !startup/ESDF-remap.ahk

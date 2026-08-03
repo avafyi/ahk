@@ -446,6 +446,14 @@ IsOtherGame() {
 *r::LButton
 
 
+; ------------------------------- REASSEMBLY -------------------------------
+
+#HotIf WinActive("ahk_exe ReassemblyRelease.exe")
+
+; Alternate Esc
+*XButton2::Esc
+
+
 ; ------------------------------- SCHEDULE I -------------------------------
 
 #HotIf WinActive("ahk_exe Schedule I.exe")
@@ -463,8 +471,15 @@ x::Shift
 *XButton2::Esc
 
 
-; ------------------------------- SCRAP MECHANIC (this doesn't work! WIP) -------------------------------
+; ------------------------------- SCRAP MECHANIC -------------------------------
 
+#HotIf WinActive("ahk_exe ScrapMechanic.exe")
+
+; Alternate Esc
+*XButton2::Esc
+
+; ; This doesn't work! WIP:
+; ;
 ; ToggleG := false  ; initial state
 ; 
 ; #HotIf WinActive("ahk_exe ScrapMechanic.exe")
@@ -546,12 +561,19 @@ x::Shift
 #HotIf
 
 
-; ------------------------------- X4 -------------------------------
+; ------------------------------- X4: FOUNDATIONS -------------------------------
 
 #HotIf WinActive("ahk_exe X4.exe")
 
 ; Alternate Esc
 *XButton2::Esc
+
+; Swap Alt and Shift
+*LAlt::AltRemap("LShift")
+*LShift::LAlt
+
+; Binding backtick for Pause (specifically Pause... O_O) is broken, so map to P instead
+*`::p
 
 
 ; -----------------------------------------------------------------------------------------------
@@ -567,6 +589,8 @@ NumpadEnter::Enter
 ;*Left::LButton
 ;XButton1::Send "{e down}"
 
+; Alternate Esc (Mouse)
+*XButton2::Esc
 
 
 ; ---------- ESDF-SPECIFIC REMAPS ----------

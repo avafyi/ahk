@@ -2,6 +2,16 @@
 
 ; NOTE: For multiple global remaps, last remap wins. For overlapping #HotIf sections, first #HotIf section wins.
 
+; This script is a single AutoHotkey v2 startup remap file. It has four main layers:
+; 1. Auto-execute setup: globals, timers, and helper state. Keep this before the first hotkey.
+; 2. Game predicates: IsESDFGame() and IsOtherGame() decide which shared remaps are active.
+; 3. Per-game customizations: specific #HotIf blocks override or augment individual games.
+; 4. Shared fallback remaps and helper functions: common behavior plus the small state machines.
+
+; When adding or changing behavior, first decide whether it belongs in a per-game #HotIf block
+; or in the shared IsESDFGame()/IsOtherGame() fallback. Because #HotIf ordering matters,
+; put game-specific exceptions above the shared fallback blocks near the bottom.
+
 
 ; ----------------------------------------------------------------
 ; ---------------------------- CONFIG ----------------------------
@@ -17,16 +27,27 @@ A_HotkeyInterval := 0 ; Disable message: "71 hotkeys have been received in the l
 ; ------------------------- AUTO-EXECUTE -------------------------
 ; ----------------------------------------------------------------
 
-; put any global variable defs or init function calls in here (they stop working after the first '::' hotkey assignment)
+; Put any global variable defs or init function calls in here (they stop working after the first '::' hotkey assignment)
+
+; Self-reload loop. On save, ReloadOnSave() validates this file with the same AHK binary that is
+; currently running it, then reloads only if validation succeeds.
 AutoReloadLastModified := FileGetTime(A_ScriptFullPath, "M")
 SetTimer ReloadOnSave, 1000
 
+; AltRemap state lets game-specific LAlt remaps behave like another held key while still preserving
+; normal Alt+Tab when Tab is pressed during the remap.
 AltRemapTarget := ""
 AltRemapTargetDown := false
 AltRemapAltTabMode := false
+
+; Autoclicker state is intentionally generic so individual games can opt in with different windows,
+; intervals, buttons, and hold-vs-toggle behavior.
 AutoClicking := false
 AutoClickWindowTitle := ""
 AutoClickButton := "LButton"
+
+; Suspend hotkey state. Most shared game profiles use F3, but individual games can override or
+; disable it with GameSuspendHotkey() from their #HotIf block.
 GameSuspendHotkeys := Map()
 ActiveSuspendHotkey := ""
 SetTimer UpdateSuspendHotkey, 250
@@ -53,6 +74,9 @@ SetTimer UpdateSuspendHotkey, 250
 ; ------------------------------- GAME LIST -------------------------------
 ; -------------------------------------------------------------------------
 
+; Full ESDF profile games. These get the shared ESDF keyboard shift near the bottom of the file,
+; plus the universal game remaps and default F3 suspend behavior.
+; Inline !CaretGetPos() guards are used only for games where typing fields need the native keys.
 IsESDFGame() {
     return WinActive("ahk_exe Testasdf.exe") && !CaretGetPos()
         || WinActive("ahk_exe 999xRESIST.exe")
@@ -80,6 +104,7 @@ IsESDFGame() {
         ;|| WinActive("ahk_exe finalfactory.exe")
         || WinActive("ahk_exe GSS1-Win64-Shipping.exe")
         || WinActive("ahk_exe GWT.exe")                         ; Ghostwire: Tokyo
+        || WinActive("ahk_exe How to Fish.exe")
         || WinActive("ahk_exe Maine-Win63-Shipping.exe")        ; Grounded
         || WinActive("ahk_exe HogwartsLegacy.exe")
         || WinActive("ahk_exe Homeworld2.exe")
@@ -130,9 +155,12 @@ IsESDFGame() {
         || WinActive("ahk_exe WizardGraphicalClient.exe")       ; Wizard100 (LadyVaya bungaloo4utoo)
 }
 
+; Non-ESDF games that still want the universal game remaps and default F3 suspend behavior.
+; Put games here when they need shared mouse/NumpadEnter handling but not the full keyboard shift.
 IsOtherGame() {
     return WinActive("ahk_exe BrickadiaSteam-Win63-Shipping.exe")
         || WinActive("ahk_exe Cosmoteer.exe")
+        || WinActive("ahk_exe Craftomation101.exe")
         || WinActive("ahk_exe Cube Foundry.exe")
         || WinActive("ahk_exe DaveTheDiver.exe")
         || WinActive("ahk_exe Diablo IV.exe")
@@ -150,6 +178,7 @@ IsOtherGame() {
         || WinActive("ahk_exe PaliaClientSteam-Win63-Shipping.exe")
         ;|| WinActive("ahk_exe Palworld-Win64-Shipping.exe") ; disabled because i need F3 available (instead of suspend)
         || WinActive("ahk_exe ProjectZomboid63.exe")
+        || WinActive("ahk_exe Sandustry.exe")
         || WinActive("ahk_exe Schedule I.exe")
         || WinActive("ahk_exe Shadow Tactics.exe")
         || WinActive("ahk_exe shapez 1.exe")
@@ -171,13 +200,19 @@ IsOtherGame() {
 ; ------------------------------- CUSTOMIZATIONS -------------------------------
 ; ------------------------------------------------------------------------------
 
+; The blocks below are narrow per-game exceptions. Each #HotIf applies until the next #HotIf.
+; Keep these above the shared fallback sections so a game-specific binding wins when it overlaps.
+; For a new game:
+; - Add a #HotIf block here only for special bindings.
+; - Add the executable to IsESDFGame() or IsOtherGame() if it should receive shared remaps/F3 suspend.
+
 
 ; ------------------------------- AVORION -------------------------------
 
 #HotIf WinActive("ahk_exe Avorion.exe")
 
 ; GameSuspendHotkey("ahk_exe Avorion.exe", "F4") ; Override suspend key
-; GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
+GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 
 ; Alternate Esc
 *XButton2::Esc
@@ -187,6 +222,16 @@ IsOtherGame() {
 
 ;*LAlt::AltRemap("LShift")
 ;*LShift::LAlt
+
+
+; ------------------------------- CRAFTOMATION 101 -------------------------------
+
+#HotIf WinActive("ahk_exe Craftomation101.exe")
+
+; Space for Left Click
+*Space::LButton
+*\::Space
+
 
 
 ; ------------------------------- CUBE FOUNDRY -------------------------------
@@ -270,7 +315,7 @@ IsOtherGame() {
 
 ; Space for Left Click
 *Space::LButton
-*/::Space
+*\::Space
 
 ; Map Alt+Click to Ctrl+Click
 *!LButton::{
@@ -304,7 +349,7 @@ IsOtherGame() {
 
 ; Space for Left Click
 *Space::LButton
-*/::Space
+*\::Space
 
 
 ; ------------------------------- I AM FUTURE -------------------------------
@@ -427,13 +472,21 @@ IsOtherGame() {
 *a::Space       ; Jump
 
 
+; ------------------------------- NO MAN'S SKY -------------------------------
+
+#HotIf WinActive("ahk_exe NMS.exe")
+
+*Space::LButton
+*\::Space
+
+
 ; ------------------------------- PALWORLD -------------------------------
 
 #HotIf WinActive("ahk_exe Palworld-Win64-Shipping.exe")
 
 ; Alternate Left Click
 *Space::LButton
-*/::Space
+*\::Space
 
 ; Alternate Esc
 *XButton2::Esc
@@ -452,6 +505,13 @@ IsOtherGame() {
 
 ; Alternate Esc
 *XButton2::Esc
+
+
+; ------------------------------- SANDUSTRY -------------------------------
+
+#HotIf WinActive("ahk_exe Sandustry.exe")
+
+*Space::LButton
 
 
 ; ------------------------------- SCHEDULE I -------------------------------
@@ -565,6 +625,8 @@ x::Shift
 
 #HotIf WinActive("ahk_exe X4.exe")
 
+GameSuspendHotkey("ahk_exe X4.exe", "")   ; Disable suspend in this game
+
 ; Alternate Esc
 *XButton2::Esc
 
@@ -572,13 +634,19 @@ x::Shift
 *LAlt::AltRemap("LShift")
 *LShift::LAlt
 
-; Binding backtick for Pause (specifically Pause... O_O) is broken, so map to P instead
-*`::p
+; Binding non-ascii characters for Pause (specifically Pause... O_O) is broken, so map to \ instead
+; Confirmed broken: `(backtick), Insert
+*`::\
+*\::`
 
 
 ; -----------------------------------------------------------------------------------------------
 ; -------------------------------- SHARED GAME / FALLBACK REMAPS --------------------------------
 ; -----------------------------------------------------------------------------------------------
+
+; These sections are the broad behavior layer for every game returned by IsESDFGame()/IsOtherGame().
+; They intentionally sit after per-game blocks, because overlapping #HotIf variants use the first
+; matching definition in this file.
 
 
 ; ---------- UNIVERSAL GAME REMAPS ----------
@@ -592,10 +660,16 @@ NumpadEnter::Enter
 ; Alternate Esc (Mouse)
 *XButton2::Esc
 
+; Disable Windows fullscreen toggle hotkey
+*!Enter::return
+
 
 ; ---------- ESDF-SPECIFIC REMAPS ----------
 
 #HotIf IsESDFGame()
+
+; Physical ESDF is treated as movement, so the surrounding QWERT/ASDF keys are shifted to preserve
+; the same relative layout games usually expect around WASD.
 
 ; ----- QWERT -> TQWER -----
 
@@ -686,6 +760,8 @@ NumpadEnter::Enter
 ; ---------------------- HELPER FUNCTIONS --------------------------
 ; ------------------------------------------------------------------
 
+; Validate-and-reload timer callback. Updating AutoReloadLastModified before validation prevents a
+; failing save from repeatedly spawning validation windows every timer tick.
 ReloadOnSave() {
     global AutoReloadLastModified
 
@@ -701,6 +777,8 @@ ReloadOnSave() {
         Run Format('"{1}" /validate "{2}"', A_AhkPath, A_ScriptFullPath)
 }
 
+; Keeps exactly one context-sensitive suspend hotkey registered. Hotkey definitions are updated by
+; timer instead of static #HotIf entries so games can override or disable the default F3 behavior.
 UpdateSuspendHotkey() {
     global ActiveSuspendHotkey
 
@@ -717,11 +795,15 @@ UpdateSuspendHotkey() {
         Hotkey ActiveSuspendHotkey, ToggleSuspend, "On S"
 }
 
+; Register a per-window suspend hotkey override.
+; Use an empty string to disable suspend for that window, or another key name to replace F3.
 GameSuspendHotkey(windowTitle, hotkey) {
     global GameSuspendHotkeys
     GameSuspendHotkeys[windowTitle] := hotkey
 }
 
+; Picks the active suspend key. Per-game overrides win; otherwise shared game profiles use F3;
+; non-game contexts get no suspend hotkey.
 GetActiveSuspendHotkey() {
     global GameSuspendHotkeys
 
@@ -740,6 +822,8 @@ ToggleSuspend(*) {
     Suspend()
 }
 
+; Starts clicking button at interval while the optional windowTitle remains active.
+; If toggle is true, calling this while already clicking stops instead of restarting.
 AutoClickStart(windowTitle := "", interval := 10, toggle := false, button := "LButton") {
     global AutoClicking, AutoClickWindowTitle, AutoClickButton
 
@@ -755,6 +839,7 @@ AutoClickStart(windowTitle := "", interval := 10, toggle := false, button := "LB
     SetTimer AutoClickTick, interval
 }
 
+; Stops the autoclicker. The toggle parameter lets release hotkeys be ignored for toggle-style uses.
 AutoClickStop(toggle := false) {
     global AutoClicking
 
@@ -765,6 +850,7 @@ AutoClickStop(toggle := false) {
     SetTimer AutoClickTick, 0
 }
 
+; Autoclicker timer body. It self-stops if the initiating game window is no longer active.
 AutoClickTick() {
     global AutoClicking, AutoClickWindowTitle, AutoClickButton
 
@@ -776,6 +862,8 @@ AutoClickTick() {
     SendEvent "{" AutoClickButton " down}{" AutoClickButton " up}"
 }
 
+; Makes LAlt behave as another held key or chord until LAlt is released.
+; If Tab is pressed during the hold, AltRemapTabDown() releases the target and switches to real Alt+Tab.
 AltRemap(target) {
     global AltRemapTarget, AltRemapTargetDown, AltRemapAltTabMode
 
@@ -803,11 +891,13 @@ AltRemap(target) {
     AltRemapAltTabMode := false
 }
 
+; #HotIf guard used by the temporary Tab handlers above the game list.
 IsAltRemapActive() {
     global AltRemapTarget
     return AltRemapTarget != ""
 }
 
+; First Tab press during an AltRemap releases the fake target, holds real Alt, then forwards Tab.
 AltRemapTabDown() {
     global AltRemapTarget, AltRemapTargetDown, AltRemapAltTabMode
 
@@ -823,10 +913,13 @@ AltRemapTabDown() {
     SendEvent "{Blind}{Tab down}"
 }
 
+; Completes the forwarded Tab key-up while AltRemap() remains responsible for releasing real Alt.
 AltRemapTabUp() {
     SendEvent "{Blind}{Tab up}"
 }
 
+; Sends a remap target that may be a chord like "Ctrl+LButton". Keys go down in written order
+; and come up in reverse order so modifiers wrap the final key cleanly.
 SendAltRemapTarget(target, direction) {
     keys := StrSplit(target, "+")
 
@@ -843,6 +936,7 @@ SendAltRemapTarget(target, direction) {
     }
 }
 
+; Accepts friendly modifier aliases in AltRemap() calls while keeping SendEvent key names canonical.
 NormalizeAltRemapKey(key) {
     key := Trim(key)
 

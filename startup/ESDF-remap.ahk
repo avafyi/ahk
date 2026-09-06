@@ -39,6 +39,7 @@ SetTimer ReloadOnSave, 1000
 AltRemapTarget := ""
 AltRemapTargetDown := false
 AltRemapAltTabMode := false
+AltTabFocusGui := Gui("+ToolWindow -Caption")
 
 ; Autoclicker state is intentionally generic so individual games can opt in with different windows,
 ; intervals, buttons, and hold-vs-toggle behavior.
@@ -63,7 +64,7 @@ SetTimer UpdateSuspendHotkey, 250
 *>+CapsLock::CapsLock
 #SuspendExempt False                                                                                                                                     
 
-; Allows context-specific Alt remaps to keep normal Alt+Tab behavior.
+; Allow context-specific Alt remaps to keep normal Alt+Tab behavior without sending Alt to the game.
 #HotIf IsAltRemapActive()
 *$Tab::AltRemapTabDown()
 *$Tab up::AltRemapTabUp()
@@ -80,7 +81,6 @@ SetTimer UpdateSuspendHotkey, 250
 IsESDFGame() {
     return WinActive("ahk_exe Testasdf.exe") && !CaretGetPos()
         || WinActive("ahk_exe 999xRESIST.exe")
-        || WinActive("ahk_exe TheAlters-Win63-Shipping.exe")
         || WinActive("ahk_exe APlagueTaleInnocence_x63.exe")
         || WinActive("ahk_exe ACU.exe")                         ; Assassin's Creed Unity
         || WinActive("ahk_exe BeyondTwoSouls_Steam.exe")
@@ -158,7 +158,8 @@ IsESDFGame() {
 ; Non-ESDF games that still want the universal game remaps and default F3 suspend behavior.
 ; Put games here when they need shared mouse/NumpadEnter handling but not the full keyboard shift.
 IsOtherGame() {
-    return WinActive("ahk_exe BrickadiaSteam-Win63-Shipping.exe")
+    return WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
+        || WinActive("ahk_exe BrickadiaSteam-Win63-Shipping.exe")
         || WinActive("ahk_exe Cosmoteer.exe")
         || WinActive("ahk_exe Craftomation101.exe")
         || WinActive("ahk_exe Cube Foundry.exe")
@@ -863,12 +864,19 @@ AutoClickTick() {
 }
 
 ; Makes LAlt behave as another held key or chord until LAlt is released.
-; If Tab is pressed during the hold, AltRemapTabDown() releases the target and switches to real Alt+Tab.
+; If Tab is pressed during the hold, AltRemapTabDown() releases the target and opens the native
+; task switcher after focus has moved away from the game.
 AltRemap(target) {
-    global AltRemapTarget, AltRemapTargetDown, AltRemapAltTabMode
+    global AltRemapTarget, AltRemapTargetDown, AltRemapAltTabMode, AltTabFocusGui
 
     if AltRemapTarget
         return
+
+    ; Tab-before-Alt is not an Alt-Tab gesture. Do not start a competing remap while Tab is held.
+    if GetKeyState("Tab", "P") {
+        KeyWait "LAlt"
+        return
+    }
 
     AltRemapTarget := target
     AltRemapTargetDown := true
@@ -886,6 +894,8 @@ AltRemap(target) {
     if AltRemapAltTabMode
         SendEvent "{Alt up}"
 
+    AltTabFocusGui.Hide()
+
     AltRemapTarget := ""
     AltRemapTargetDown := false
     AltRemapAltTabMode := false
@@ -897,17 +907,25 @@ IsAltRemapActive() {
     return AltRemapTarget != ""
 }
 
-; First Tab press during an AltRemap releases the fake target, holds real Alt, then forwards Tab.
+; First Tab press during an AltRemap releases the fake target, activates an invisible tool window,
+; then holds real Alt for the native task switcher. Later Tab presses cycle normally.
 AltRemapTabDown() {
-    global AltRemapTarget, AltRemapTargetDown, AltRemapAltTabMode
+    global AltRemapTarget, AltRemapTargetDown, AltRemapAltTabMode, AltTabFocusGui
+    Critical
 
     if !AltRemapAltTabMode {
         if AltRemapTargetDown {
             SendAltRemapTarget(AltRemapTarget, "up")
             AltRemapTargetDown := false
         }
-        AltRemapAltTabMode := true
+        AltTabFocusGui.Show("x-32000 y-32000 w1 h1")
+        if !GetKeyState("LAlt", "P") {
+            AltTabFocusGui.Hide()
+            return
+        }
         SendEvent "{Alt down}"
+        AltRemapAltTabMode := true
+        SendEvent "{Blind}{Tab}"
     }
 
     SendEvent "{Blind}{Tab down}"

@@ -79,8 +79,9 @@ SetTimer UpdateSuspendHotkey, 250
 ; plus the universal game remaps and default F3 suspend behavior.
 ; Inline !CaretGetPos() guards are used only for games where typing fields need the native keys.
 IsESDFGame() {
-    return WinActive("ahk_exe Testasdf.exe") && !CaretGetPos()
+    return WinActive("ahk_exe TestasdfESDFGame.exe") && !CaretGetPos()
         || WinActive("ahk_exe 999xRESIST.exe")
+        || WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
         || WinActive("ahk_exe APlagueTaleInnocence_x63.exe")
         || WinActive("ahk_exe ACU.exe")                         ; Assassin's Creed Unity
         || WinActive("ahk_exe BeyondTwoSouls_Steam.exe")
@@ -158,7 +159,7 @@ IsESDFGame() {
 ; Non-ESDF games that still want the universal game remaps and default F3 suspend behavior.
 ; Put games here when they need shared mouse/NumpadEnter handling but not the full keyboard shift.
 IsOtherGame() {
-    return WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
+    return WinActive("ahk_exe TestasdfOtherGame.exe") && !CaretGetPos()
         || WinActive("ahk_exe BrickadiaSteam-Win63-Shipping.exe")
         || WinActive("ahk_exe Cosmoteer.exe")
         || WinActive("ahk_exe Craftomation101.exe")
@@ -190,6 +191,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Timberborn.exe")
         || WinActive("ahk_exe torchlight_infinite.exe")
         || WinActive("ahk_exe Trackmania.exe")
+        || WinActive("ahk_exe TravellersRest.exe")
         || WinActive("ahk_exe UnderTheWaves-Win63-Shipping.exe")
         || WinActive("ahk_exe WHAT THE GOLF.exe")
         || WinActive("ahk_exe Wildmender_win63.exe")
@@ -579,6 +581,14 @@ x::Shift
 *F2::F5             ; Quicksave
 
 
+; ------------------------------- THE ALTERS -------------------------------
+
+#HotIf WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
+
+; Tilde can't be mapped in-game, so use 'P'
+*`::p
+
+
 ; ------------------------------- TINY TINA'S WONDERLANDS -------------------------------
 
 #HotIf WinActive("ahk_exe Wonderlands.exe")
@@ -594,6 +604,11 @@ x::Shift
 ; Right/Middle Click Swap
 *RButton::MButton
 *MButton::RButton
+
+
+; ------------------------------- TRAVELLER'S REST -------------------------------
+
+#HotIf WinActive("ahk_exe TravellersRest.exe")
 
 
 ; ------------------------------- UNDER THE WAVES -------------------------------

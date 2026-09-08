@@ -46,6 +46,8 @@ AltTabFocusGui := Gui("+ToolWindow -Caption")
 AutoClicking := false
 AutoClickWindowTitle := ""
 AutoClickButton := "LButton"
+AutoClickButtonDown := false
+AutoClickHoldDuration := 10
 
 ; Suspend hotkey state. Most shared game profiles use F3, but individual games can override or
 ; disable it with GameSuspendHotkey() from their #HotIf block.
@@ -82,6 +84,7 @@ IsESDFGame() {
     return WinActive("ahk_exe TestasdfESDFGame.exe") && !CaretGetPos()
         || WinActive("ahk_exe 999xRESIST.exe")
         || WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
+        || WinActive("ahk_exe Aerolicious-Win64-Shipping.exe")
         || WinActive("ahk_exe APlagueTaleInnocence_x63.exe")
         || WinActive("ahk_exe ACU.exe")                         ; Assassin's Creed Unity
         || WinActive("ahk_exe BeyondTwoSouls_Steam.exe")
@@ -208,6 +211,17 @@ IsOtherGame() {
 ; For a new game:
 ; - Add a #HotIf block here only for special bindings.
 ; - Add the executable to IsESDFGame() or IsOtherGame() if it should receive shared remaps/F3 suspend.
+
+
+; ------------------------------- AEROLICIOUS -------------------------------
+
+#HotIf WinActive("ahk_exe Aerolicious-Win64-Shipping.exe")
+
+*XButton1::w
+*RButton::e
+*Space::AutoClickStart("ahk_exe Aerolicious-Win64-Shipping.exe", 50, false)
+*Space up::AutoClickStop(false)
+*a::Space
 
 
 ; ------------------------------- AVORION -------------------------------
@@ -610,6 +624,11 @@ x::Shift
 
 #HotIf WinActive("ahk_exe TravellersRest.exe")
 
+*Space::LButton
+
+; Alternate Sprint Toggle (can't map f/b buttons in-game)
+*XButton1::j
+
 
 ; ------------------------------- UNDER THE WAVES -------------------------------
 
@@ -633,8 +652,6 @@ x::Shift
 #HotIf WinActive("ahk_exe WHAT THE GOLF.exe")
 
 *Space::LButton
-
-#HotIf
 
 
 ; ------------------------------- X4: FOUNDATIONS -------------------------------
@@ -841,16 +858,18 @@ ToggleSuspend(*) {
 ; Starts clicking button at interval while the optional windowTitle remains active.
 ; If toggle is true, calling this while already clicking stops instead of restarting.
 AutoClickStart(windowTitle := "", interval := 10, toggle := false, button := "LButton") {
-    global AutoClicking, AutoClickWindowTitle, AutoClickButton
+    global AutoClicking, AutoClickWindowTitle, AutoClickButton, AutoClickHoldDuration
 
-    if toggle && AutoClicking {
-        AutoClickStop()
+    if AutoClicking {
+        if toggle
+            AutoClickStop()
         return
     }
 
     AutoClicking := true
     AutoClickWindowTitle := windowTitle
     AutoClickButton := button
+    AutoClickHoldDuration := Min(20, Max(1, interval // 2))
     AutoClickTick()
     SetTimer AutoClickTick, interval
 }
@@ -864,18 +883,39 @@ AutoClickStop(toggle := false) {
 
     AutoClicking := false
     SetTimer AutoClickTick, 0
+    SetTimer AutoClickRelease, 0
+    AutoClickRelease()
 }
 
 ; Autoclicker timer body. It self-stops if the initiating game window is no longer active.
 AutoClickTick() {
-    global AutoClicking, AutoClickWindowTitle, AutoClickButton
+    global AutoClicking, AutoClickWindowTitle, AutoClickButton, AutoClickButtonDown, AutoClickHoldDuration
 
     if !AutoClicking || (AutoClickWindowTitle && !WinActive(AutoClickWindowTitle)) {
         AutoClickStop()
         return
     }
 
-    SendEvent "{" AutoClickButton " down}{" AutoClickButton " up}"
+    if AutoClickButtonDown
+        return
+
+    Critical
+    SetKeyDelay -1
+    Send "{Blind}{" AutoClickButton " down}"
+    AutoClickButtonDown := true
+    SetTimer AutoClickRelease, -AutoClickHoldDuration
+}
+
+AutoClickRelease() {
+    global AutoClickButton, AutoClickButtonDown
+
+    if !AutoClickButtonDown
+        return
+
+    Critical
+    SetKeyDelay -1
+    Send "{Blind}{" AutoClickButton " up}"
+    AutoClickButtonDown := false
 }
 
 ; Makes LAlt behave as another held key or chord until LAlt is released.

@@ -196,6 +196,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Trackmania.exe")
         || WinActive("ahk_exe TravellersRest.exe")
         || WinActive("ahk_exe UnderTheWaves-Win63-Shipping.exe")
+        || WinActive("ahk_exe VoidTrain-Win64-Shipping.exe")
         || WinActive("ahk_exe WHAT THE GOLF.exe")
         || WinActive("ahk_exe Wildmender_win63.exe")
         || WinActive("ahk_exe X4.exe")
@@ -637,6 +638,13 @@ x::Shift
 ; Autowalk
 *XButton1::SendEvent "{blind}{e down}"
 *XButton2::SendEvent "{blind}{e up}"
+
+
+; ------------------------------- VOIDTRAIN -------------------------------
+
+#HotIf WinActive("ahk_exe VoidTrain-Win64-Shipping.exe")
+
+*XButton1::LShift
 
 
 ; ------------------------------- WATCH_DOGS -------------------------------

@@ -142,6 +142,7 @@ IsESDFGame() {
         || WinActive("ahk_exe Shipping-ThiefGame.exe")
         || WinActive("ahk_exe Sir Whoopass.exe")
         || WinActive("ahk_exe SonsOfTheForest.exe")
+        || WinActive("ahk_exe Solar Expanse.exe")
         || WinActive("ahk_exe South Park - The Stick of Truth.exe")
         || WinActive("ahk_exe SteamWorld Build.exe")
         || WinActive("ahk_exe Streamer Life Simulator 1.exe")
@@ -163,15 +164,19 @@ IsESDFGame() {
 ; Put games here when they need shared mouse/NumpadEnter handling but not the full keyboard shift.
 IsOtherGame() {
     return WinActive("ahk_exe TestasdfOtherGame.exe") && !CaretGetPos()
+        || WinActive("ahk_exe adventure-capitalist.exe")
+        || WinActive("ahk_exe AlchemyFactory-Win64-Shipping.exe")
         || WinActive("ahk_exe BrickadiaSteam-Win63-Shipping.exe")
         || WinActive("ahk_exe Cosmoteer.exe")
         || WinActive("ahk_exe Craftomation101.exe")
         || WinActive("ahk_exe Cube Foundry.exe")
         || WinActive("ahk_exe DaveTheDiver.exe")
         || WinActive("ahk_exe Diablo IV.exe")
+        || WinActive("ahk_exe DrainSim-Win64-Shipping.exe")
         || WinActive("ahk_exe DungeonStalkers-Win63-Shipping.exe")
         || WinActive("ahk_exe DREDGE.exe")
-        || WinActive("ahk_exe ES1-Win64-Shipping.exe")
+        || WinActive("ahk_exe ES1-Win64-Shipping.exe")      ; Everspace
+        || WinActive("ahk_exe Frostpunk2-Win64-Shipping.exe")
         || WinActive("ahk_exe GH.exe")                      ; Green Hell
         || WinActive("ahk_exe Havendock.exe")
         || WinActive("ahk_exe HouseFlipper.exe")
@@ -179,7 +184,9 @@ IsOtherGame() {
         || WinActive("ahk_exe Mining-Win63-Shipping.exe")   ; Hydroneer
         || WinActive("ahk_exe Mindustry.exe")
         || WinActive("ahk_exe MrPrepper.exe")
+        || WinActive("ahk_exe Mini Settlers.exe")
         || WinActive("ahk_exe NMS.exe")                     ; No Man's Sky
+        || WinActive("ahk_exe Nova Lands.exe")
         || WinActive("ahk_exe PaliaClientSteam-Win63-Shipping.exe")
         ;|| WinActive("ahk_exe Palworld-Win64-Shipping.exe") ; disabled because i need F3 available (instead of suspend)
         || WinActive("ahk_exe ProjectZomboid63.exe")
@@ -190,6 +197,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Sniper4_dx12.exe")
         || WinActive("ahk_exe SquirrelGun-Win63-Shipping.exe")
         || (WinActive("ahk_exe java.exe") && InStr(WinGetTitle("A"), "Starsector"))
+        || WinActive("ahk_exe StrandedSteam.exe")
         || WinActive("ahk_exe SubnauticaZero.exe")
         || WinActive("ahk_exe Timberborn.exe")
         || WinActive("ahk_exe torchlight_infinite.exe")
@@ -212,6 +220,23 @@ IsOtherGame() {
 ; For a new game:
 ; - Add a #HotIf block here only for special bindings.
 ; - Add the executable to IsESDFGame() or IsOtherGame() if it should receive shared remaps/F3 suspend.
+
+
+; ------------------------- ADVENTURE CAPITALIST -------------------------
+
+#HotIf WinActive("ahk_exe adventure-capitalist.exe")
+
+*Space::AutoClickStart("ahk_exe adventure-capitalist.exe", 100, false)
+*Space up::AutoClickStop(false)
+*\::Space
+
+
+; ---------------------------- ALCHEMY FACTORY ----------------------------
+
+#HotIf WinActive("ahk_exe AlchemyFactory-Win64-Shipping.exe")
+
+*Space::LButton
+*\::Space
 
 
 ; ------------------------------- AEROLICIOUS -------------------------------
@@ -289,6 +314,16 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 }
 
 
+; ------------------------------ DRAINSIM ------------------------------
+
+#HotIf WinActive("ahk_exe DrainSim-Win64-Shipping.exe")
+
+*Space::LButton
+*`::Space
+*XButton1::XButton1Toggle()
+*XButton1 up::return
+
+
 ; ------------------------------- DYSON SPHERE PROGRAM -------------------------------
 
 #HotIf WinActive("ahk_exe DSPGame.exe")
@@ -305,6 +340,11 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 *XButton2::Esc
 
 
+; ------------------------------- FROSTPUNK 2 -------------------------------
+
+#HotIf WinActive("ahk_exe Frostpunk2-Win64-Shipping.exe")
+
+
 ; ------------------------------- GREEN HELL -------------------------------
 
 #HotIf WinActive("ahk_exe GH.exe")
@@ -313,7 +353,7 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 ; Middle/Forward/Back for Right Click
 ;*LButton::RButton
 ;*RButton::LButton
-;*MButton::RButton
+;*MButton::RButto
 ;*XButton1::RButton
 ;*XButton2::RButton
 
@@ -454,6 +494,14 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 }
 
 
+; ---------------------------- MINI SETTLERS ----------------------------
+
+#HotIf WinActive("ahk_exe Mini Settlers.exe")
+
+*Space::LButton
+*\::Space
+
+
 ; ------------------------------- MR PREPPER -------------------------------
 
 #HotIf WinActive("ahk_exe MrPrepper.exe")
@@ -496,6 +544,14 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 
 *Space::LButton
 *\::Space
+
+
+; ------------------------------- NOVA LANDS -------------------------------
+
+#HotIf WinActive("ahk_exe Nova Lands.exe")
+
+; Map Alt to Ctrl
+*LAlt::AltRemap("LCtrl")
 
 
 ; ------------------------------- PALWORLD -------------------------------
@@ -541,12 +597,28 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 x::Shift
 
 
+; --------------------------- SOLAR EXPANSE DEMO ---------------------------
+
+#HotIf WinActive("ahk_exe Solar Expanse.exe")
+
+*Space::LButton
+*`::Space
+
+
 ; ------------------------------- STARSECTOR -------------------------------
 
 #HotIf WinActive("ahk_exe java.exe") && InStr(WinGetTitle("A"), "Starsector")
 
 ; Alternate Esc
 *XButton2::Esc
+
+
+; -------------------------- STRANDED: ALIEN DAWN --------------------------
+
+#HotIf WinActive("ahk_exe StrandedSteam.exe")
+
+*Space::LButton
+*\::Space
 
 
 ; ------------------------------- SCRAP MECHANIC -------------------------------
@@ -612,6 +684,14 @@ x::Shift
 *`::Enter
 
 
+; ------------------------------- TIMBERBORN -------------------------------
+
+#HotIf WinActive("ahk_exe Timberborn.exe")
+
+*Space::LButton
+*`::Space
+
+
 ; ------------------------------- TRANSPORT FEVER 2 -------------------------------
 
 #HotIf WinActive("ahk_exe TransportFever2.exe")
@@ -626,6 +706,8 @@ x::Shift
 #HotIf WinActive("ahk_exe TravellersRest.exe")
 
 *Space::LButton
+*h::Space
+*\::h
 
 ; Alternate Sprint Toggle (can't map f/b buttons in-game)
 *XButton1::j
@@ -1031,4 +1113,14 @@ NormalizeAltRemapKey(key) {
         default:
             return key
     }
+}
+
+XButton1Toggle() {
+    static sprintHeld := false
+
+    sprintHeld := !sprintHeld
+    if sprintHeld
+        SendEvent "{blind}{XButton1 down}"
+    else
+        SendEvent "{blind}{XButton1 up}"
 }

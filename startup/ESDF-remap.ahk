@@ -92,6 +92,7 @@ IsESDFGame() {
         || WinActive("ahk_exe The Bookwalker.exe")
         || WinActive("ahk_exe BumSim-Win63-Shipping.exe")
         || WinActive("ahk_exe BusSimulator20-Win64-Shipping.exe")
+        || WinActive("ahk_exe ChoppingTrees-Win64-Shipping.exe") ; A Game About Chopping Trees
         || WinActive("ahk_exe Cyberpunk2076.exe")
         || WinActive("ahk_exe DeadIsland-Win63-Shipping.exe")
         || WinActive("ahk_exe Delta-V.exe.exe")                 ; Delta-V: Rings of Saturn
@@ -166,6 +167,7 @@ IsOtherGame() {
     return WinActive("ahk_exe TestasdfOtherGame.exe") && !CaretGetPos()
         || WinActive("ahk_exe adventure-capitalist.exe")
         || WinActive("ahk_exe AlchemyFactory-Win64-Shipping.exe")
+        || WinActive("ahk_exe BerryBerryBerryBerryBerryBerryBerryBerryBerry.exe")
         || WinActive("ahk_exe BrickadiaSteam-Win63-Shipping.exe")
         || WinActive("ahk_exe Cosmoteer.exe")
         || WinActive("ahk_exe Craftomation101.exe")
@@ -173,6 +175,7 @@ IsOtherGame() {
         || WinActive("ahk_exe DaveTheDiver.exe")
         || WinActive("ahk_exe Diablo IV.exe")
         || WinActive("ahk_exe DrainSim-Win64-Shipping.exe")
+        || WinActive("ahk_exe DuneSandbox-Win64-Shipping.exe")
         || WinActive("ahk_exe DungeonStalkers-Win63-Shipping.exe")
         || WinActive("ahk_exe DREDGE.exe")
         || WinActive("ahk_exe ES1-Win64-Shipping.exe")      ; Everspace
@@ -187,6 +190,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Mini Settlers.exe")
         || WinActive("ahk_exe NMS.exe")                     ; No Man's Sky
         || WinActive("ahk_exe Nova Lands.exe")
+        || WinActive("ahk_exe OxygenNotIncluded.exe")
         || WinActive("ahk_exe PaliaClientSteam-Win63-Shipping.exe")
         ;|| WinActive("ahk_exe Palworld-Win64-Shipping.exe") ; disabled because i need F3 available (instead of suspend)
         || WinActive("ahk_exe ProjectZomboid63.exe")
@@ -239,6 +243,13 @@ IsOtherGame() {
 *\::Space
 
 
+; ---------------------------- BERRY BURY BERRY ----------------------------
+
+#HotIf WinActive("ahk_exe BerryBerryBerryBerryBerryBerryBerryBerryBerry.exe")
+
+*Space::LButton
+
+
 ; ------------------------------- AEROLICIOUS -------------------------------
 
 #HotIf WinActive("ahk_exe Aerolicious-Win64-Shipping.exe")
@@ -273,7 +284,12 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 
 ; Space for Left Click
 *Space::LButton
-*\::Space
+
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
 
 
 
@@ -322,6 +338,20 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 *`::Space
 *XButton1::XButton1Toggle()
 *XButton1 up::return
+
+
+; --------------------------------- DUNE ---------------------------------
+
+#HotIf WinActive("ahk_exe DuneSandbox-Win64-Shipping.exe")
+
+;*Space::LButton
+;*`::Space
+;
+;$`::Space
+;!`::SendEvent "{Alt up}{``}{Alt down}"
+;~+`::Return
+;~^`::Return
+;~#`::Return
 
 
 ; ------------------------------- DYSON SPHERE PROGRAM -------------------------------
@@ -554,6 +584,22 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 *LAlt::AltRemap("LCtrl")
 
 
+; --------------------------- OXYGEN NOT INCLUDED ---------------------------
+
+#HotIf WinActive("ahk_exe OxygenNotIncluded.exe")
+
+*Space::LButton
+*`::Space
+
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
+
+*XButton1::`
+
+
 ; ------------------------------- PALWORLD -------------------------------
 
 #HotIf WinActive("ahk_exe Palworld-Win64-Shipping.exe")
@@ -689,7 +735,12 @@ x::Shift
 #HotIf WinActive("ahk_exe Timberborn.exe")
 
 *Space::LButton
-*`::Space
+
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
 
 
 ; ------------------------------- TRANSPORT FEVER 2 -------------------------------

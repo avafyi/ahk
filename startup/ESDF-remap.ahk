@@ -107,6 +107,7 @@ IsESDFGame() {
         || WinActive("ahk_exe Fall of Avalon.exe")
         || WinActive("ahk_exe FarCry4.exe")
         ;|| WinActive("ahk_exe finalfactory.exe")
+        || WinActive("ahk_exe Flotsam.exe")
         || WinActive("ahk_exe GSS1-Win64-Shipping.exe")
         || WinActive("ahk_exe GWT.exe")                         ; Ghostwire: Tokyo
         || WinActive("ahk_exe How to Fish.exe")
@@ -178,17 +179,18 @@ IsOtherGame() {
         || WinActive("ahk_exe DuneSandbox-Win64-Shipping.exe")
         || WinActive("ahk_exe DungeonStalkers-Win63-Shipping.exe")
         || WinActive("ahk_exe DREDGE.exe")
-        || WinActive("ahk_exe ES1-Win64-Shipping.exe")      ; Everspace
+        || WinActive("ahk_exe ES1-Win64-Shipping.exe")          ; Everspace
         || WinActive("ahk_exe Frostpunk2-Win64-Shipping.exe")
-        || WinActive("ahk_exe GH.exe")                      ; Green Hell
+        || WinActive("ahk_exe GH.exe")                          ; Green Hell
         || WinActive("ahk_exe Havendock.exe")
         || WinActive("ahk_exe HouseFlipper.exe")
+        || WinActive("ahk_exe VoyageSteam-Win64-Shipping.exe")  ; The Last Caretaker
         || WinActive("ahk_exe Maneater-Win63-Shipping.exe")
-        || WinActive("ahk_exe Mining-Win63-Shipping.exe")   ; Hydroneer
+        || WinActive("ahk_exe Mining-Win63-Shipping.exe")       ; Hydroneer
         || WinActive("ahk_exe Mindustry.exe")
         || WinActive("ahk_exe MrPrepper.exe")
         || WinActive("ahk_exe Mini Settlers.exe")
-        || WinActive("ahk_exe NMS.exe")                     ; No Man's Sky
+        || WinActive("ahk_exe NMS.exe")                         ; No Man's Sky
         || WinActive("ahk_exe Nova Lands.exe")
         || WinActive("ahk_exe OxygenNotIncluded.exe")
         || WinActive("ahk_exe PaliaClientSteam-Win63-Shipping.exe")
@@ -205,10 +207,12 @@ IsOtherGame() {
         || WinActive("ahk_exe SubnauticaZero.exe")
         || WinActive("ahk_exe Timberborn.exe")
         || WinActive("ahk_exe torchlight_infinite.exe")
+        || WinActive("ahk_exe TownToCity-Win64-Shipping.exe")
         || WinActive("ahk_exe Trackmania.exe")
         || WinActive("ahk_exe TravellersRest.exe")
         || WinActive("ahk_exe UnderTheWaves-Win63-Shipping.exe")
         || WinActive("ahk_exe VoidTrain-Win64-Shipping.exe")
+        || WinActive("ahk_exe WanderingVillage.exe")
         || WinActive("ahk_exe WHAT THE GOLF.exe")
         || WinActive("ahk_exe Wildmender_win63.exe")
         || WinActive("ahk_exe X4.exe")
@@ -368,6 +372,18 @@ $`::Space
 
 ; Alternate Esc
 *XButton2::Esc
+
+
+; ------------------------------- FLOTSAM -------------------------------
+
+#HotIf WinActive("ahk_exe Flotsam.exe")
+
+*Space::LButton
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
 
 
 ; ------------------------------- FROSTPUNK 2 -------------------------------
@@ -722,6 +738,37 @@ x::Shift
 *`::p
 
 
+; ---------------------------- THE LAST CARETAKER ----------------------------
+
+#HotIf WinActive("ahk_exe VoyageSteam-Win64-Shipping.exe")
+
+;*Space::LButton
+;$`::Space
+;!`::SendEvent "{Alt up}{``}{Alt down}"
+;~+`::Return
+;~^`::Return
+;~#`::Return
+
+
+; ---------------------------- TOWN TO CITY ----------------------------
+
+#HotIf WinActive("ahk_exe TownToCity-Win64-Shipping.exe")
+
+*Space::LButton
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
+
+;; Undo/Redo are hard-coded to Ctrl+[Rotate Object left] and Ctrl+[Rotate camera back]
+;; (defaults Z and Y), so we have to remap Ctrl+Z and Ctrl+Shift+Z to whatever we set
+;; those hotkeys to in-game:
+
+^z::^r   ; Undo
+^+z::^l  ; Redo
+
+
 ; ------------------------------- TINY TINA'S WONDERLANDS -------------------------------
 
 #HotIf WinActive("ahk_exe Wonderlands.exe")
@@ -778,6 +825,18 @@ $`::Space
 #HotIf WinActive("ahk_exe VoidTrain-Win64-Shipping.exe")
 
 *XButton1::LShift
+
+
+; -------------------------- THE WANDERING VILLAGE --------------------------
+
+#HotIf WinActive("ahk_exe WanderingVillage.exe")
+
+*Space::LButton
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
 
 
 ; ------------------------------- WATCH_DOGS -------------------------------

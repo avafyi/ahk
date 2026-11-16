@@ -12,6 +12,11 @@
 ; or in the shared IsESDFGame()/IsOtherGame() fallback. Because #HotIf ordering matters,
 ; put game-specific exceptions above the shared fallback blocks near the bottom.
 
+; New games should always be added in alphabetical order (ignoring a beginning 'the') in one of
+; the games lists. Add to IsOtherGame() by default, or to IsESDFGame() if ESDF is specified.
+; Any game-specific keybinds then should get added to a new #HotIf entry for that game,
+; again in alphabetical order (again ignoring 'the').
+
 
 ; ----------------------------------------------------------------
 ; ---------------------------- CONFIG ----------------------------
@@ -55,6 +60,10 @@ GameSuspendHotkeys := Map()
 ActiveSuspendHotkey := ""
 SetTimer UpdateSuspendHotkey, 250
 
+; Substitute an unassigned key for Ctrl while retaining menu suppression for Alt.
+; This is a fix for Alt presses occasionally sending a Ctrl press.
+A_MenuMaskKey := "vkE8"
+
 
 ; -----------------------------------------------------------------------------
 ; ------------------------------- GLOBAL REMAPS -------------------------------
@@ -88,10 +97,12 @@ IsESDFGame() {
         || WinActive("ahk_exe APlagueTaleInnocence_x63.exe")
         || WinActive("ahk_exe ACU.exe")                         ; Assassin's Creed Unity
         || WinActive("ahk_exe BeyondTwoSouls_Steam.exe")
+        || WinActive("ahk_exe Bills Must Be Paid.exe")
         || WinActive("ahk_exe Bomb Rush Cyberfunk.exe")
         || WinActive("ahk_exe The Bookwalker.exe")
         || WinActive("ahk_exe BumSim-Win63-Shipping.exe")
         || WinActive("ahk_exe BusSimulator20-Win64-Shipping.exe")
+        || WinActive("ahk_exe Can 'Em All.exe")
         || WinActive("ahk_exe ChoppingTrees-Win64-Shipping.exe") ; A Game About Chopping Trees
         || WinActive("ahk_exe Cyberpunk2076.exe")
         || WinActive("ahk_exe DeadIsland-Win63-Shipping.exe")
@@ -106,6 +117,7 @@ IsESDFGame() {
         || WinActive("ahk_exe Factory Town.exe")
         || WinActive("ahk_exe Fall of Avalon.exe")
         || WinActive("ahk_exe FarCry4.exe")
+        || WinActive("ahk_exe FindTheNeedle.exe")               ; Find the Needle
         ;|| WinActive("ahk_exe finalfactory.exe")
         || WinActive("ahk_exe Flotsam.exe")
         || WinActive("ahk_exe GSS1-Win64-Shipping.exe")
@@ -125,15 +137,21 @@ IsESDFGame() {
         || WinActive("ahk_exe LittleNightmares.exe")
         || WinActive("ahk_exe MadMax.exe")
         || WinActive("ahk_exe RoboBuild-Win63-Shipping.exe")    ; Main Assembly
+        || WinActive("ahk_exe Mimic in the Dungeon.exe")
         || WinActive("ahk_exe My Little Universe.exe")
+        || WinActive("ahk_exe Sandrock.exe")                    ; My Time at Sandrock
+        || WinActive("ahk_exe Mycelarium.exe")
         || WinActive("ahk_exe NiceDayForFishing.exe")
         || WinActive("ahk_exe Lightning.exe")                   ; Opus Magnum
         || WinActive("ahk_exe Old Market Simulator.exe")
         || WinActive("ahk_exe OrcsMustDie1.exe")
         || WinActive("ahk_exe Oregon-Win63-Shipping.exe")
         || WinActive("ahk_exe OuterWilds.exe")
+        || WinActive("ahk_exe Paleo Pines.exe")
         || WinActive("ahk_exe PenDriverPro-Win63-Shipping.exe")
+        || WinActive("ahk_exe Plan B Terraform.exe")
         || WinActive("ahk_exe Plasma.exe")
+        || WinActive("ahk_exe PotatoPlease.exe")
         || WinActive("ahk_exe Road Redemption.exe")
         || WinActive("ahk_exe RSDragonwilds-Win63-Shipping.exe") && !CaretGetPos() ; Runescape: Dragonwilds
         || WinActive("ahk_exe SaintsRowGatOutOfHell.exe")
@@ -142,6 +160,7 @@ IsESDFGame() {
         || WinActive("ahk_exe Screw Drivers.exe")
         || WinActive("ahk_exe ShipGraveyard-Win63-Shipping.exe")
         || WinActive("ahk_exe Shipping-ThiefGame.exe")
+        || WinActive("ahk_exe SimplePlanes.exe")
         || WinActive("ahk_exe Sir Whoopass.exe")
         || WinActive("ahk_exe SonsOfTheForest.exe")
         || WinActive("ahk_exe Solar Expanse.exe")
@@ -153,6 +172,7 @@ IsESDFGame() {
         || WinActive("ahk_exe watch_dogs.exe")
         || WinActive("ahk_exe Wonderlands.exe")                 ; Tiny Tina's Wonderlands
         || WinActive("ahk_exe Talos1-Win64-Shipping.exe")       ; The Talos Principle: Reawakened
+        || WinActive("ahk_exe Tavern Master.exe")
         || WinActive("ahk_exe Totally Reliable Delivery Service.exe")
         || WinActive("ahk_exe TransportFever1.exe")
         || WinActive("ahk_exe Ultros.exe")
@@ -175,6 +195,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Cube Foundry.exe")
         || WinActive("ahk_exe DaveTheDiver.exe")
         || WinActive("ahk_exe Diablo IV.exe")
+        || WinActive("ahk_exe Diplomacy is Not an Option.exe")
         || WinActive("ahk_exe DrainSim-Win64-Shipping.exe")
         || WinActive("ahk_exe DuneSandbox-Win64-Shipping.exe")
         || WinActive("ahk_exe DungeonStalkers-Win63-Shipping.exe")
@@ -184,6 +205,7 @@ IsOtherGame() {
         || WinActive("ahk_exe GH.exe")                          ; Green Hell
         || WinActive("ahk_exe Havendock.exe")
         || WinActive("ahk_exe HouseFlipper.exe")
+        || WinActive("ahk_exe KingdomCome.exe")                 ; Kingdom Come: Deliverance
         || WinActive("ahk_exe VoyageSteam-Win64-Shipping.exe")  ; The Last Caretaker
         || WinActive("ahk_exe Maneater-Win63-Shipping.exe")
         || WinActive("ahk_exe Mining-Win63-Shipping.exe")       ; Hydroneer
@@ -196,6 +218,9 @@ IsOtherGame() {
         || WinActive("ahk_exe PaliaClientSteam-Win63-Shipping.exe")
         ;|| WinActive("ahk_exe Palworld-Win64-Shipping.exe") ; disabled because i need F3 available (instead of suspend)
         || WinActive("ahk_exe ProjectZomboid63.exe")
+        || WinActive("ahk_exe Raft.exe")
+        || WinActive("ahk_exe riftbreaker_win_release.exe")
+        || WinActive("ahk_exe Rusty's Retirement.exe")
         || WinActive("ahk_exe Sandustry.exe")
         || WinActive("ahk_exe Schedule I.exe")
         || WinActive("ahk_exe Shadow Tactics.exe")
@@ -265,6 +290,19 @@ IsOtherGame() {
 *a::Space
 
 
+; ------------------------------- THE ALTERS -------------------------------
+
+#HotIf WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
+
+*Space::LButton
+*4::Space
+*XButton1::g
+
+; Tilde can't be mapped in-game, so use 'P'
+*`::p
++`::`
+
+
 ; ------------------------------- AVORION -------------------------------
 
 #HotIf WinActive("ahk_exe Avorion.exe")
@@ -280,6 +318,25 @@ GameSuspendHotkey("ahk_exe Avorion.exe", "")   ; Disable suspend in this game
 
 ;*LAlt::AltRemap("LShift")
 ;*LShift::LAlt
+
+
+; ------------------------------- BILLS MUST BE PAID -------------------------------
+
+#HotIf WinActive("ahk_exe Bills Must Be Paid.exe")
+
+*Space::LButton
+$`::Space
++`::`
+
+
+; ------------------------------- CAN 'EM ALL -------------------------------
+
+#HotIf WinActive("ahk_exe Can 'Em All.exe")
+
+*Space::LButton
+*LAlt::AltRemap("Space")
+*XButton1::Shift
+*a::Shift
 
 
 ; ------------------------------- CRAFTOMATION 101 -------------------------------
@@ -334,6 +391,16 @@ $`::Space
 }
 
 
+; ----------------------- DIPLOMACY IS NOT AN OPTION -----------------------
+
+#HotIf WinActive("ahk_exe Diplomacy is Not an Option.exe")
+
+*Space::LButton
+*=::Space
+*XButton1::Space
+^c::^l
+
+
 ; ------------------------------ DRAINSIM ------------------------------
 
 #HotIf WinActive("ahk_exe DrainSim-Win64-Shipping.exe")
@@ -372,6 +439,16 @@ $`::Space
 
 ; Alternate Esc
 *XButton2::Esc
+
+
+; ------------------------------- FIND THE NEEDLE -------------------------------
+
+#HotIf WinActive("ahk_exe FindTheNeedle.exe")
+
+*Space::LButton
+*XButton1::/
+*`::Space
++`::`
 
 
 ; ------------------------------- FLOTSAM -------------------------------
@@ -484,6 +561,27 @@ $`::Space
 ;}
 
 
+; ------------------------- KINGDOM COME: DELIVERANCE -------------------------
+
+#HotIf WinActive("ahk_exe KingdomCome.exe")
+
+*Space::LButton
+*`::Space
++`::`
+
+
+; ---------------------------- THE LAST CARETAKER ----------------------------
+
+#HotIf WinActive("ahk_exe VoyageSteam-Win64-Shipping.exe")
+
+;*Space::LButton
+;$`::Space
+;!`::SendEvent "{Alt up}{``}{Alt down}"
+;~+`::Return
+;~^`::Return
+;~#`::Return
+
+
 ; ------------------------------- LAST STARSHIP -------------------------------
 
 #HotIf WinActive("ahk_exe LastStarship64.exe")
@@ -540,6 +638,15 @@ $`::Space
 }
 
 
+; ---------------------------- MIMIC IN THE DUNGEON ----------------------------
+
+#HotIf WinActive("ahk_exe Mimic in the Dungeon.exe")
+
+*Space::LButton
+$`::Space
++`::`
+
+
 ; ---------------------------- MINI SETTLERS ----------------------------
 
 #HotIf WinActive("ahk_exe Mini Settlers.exe")
@@ -562,6 +669,22 @@ $`::Space
 ; L/R Click for Minigames
 *Left::LButton
 *Right::RButton
+
+
+; ------------------------------- MY TIME AT SANDROCK -------------------------------
+
+#HotIf WinActive("ahk_exe Sandrock.exe")
+
+*Space::LButton
+*LAlt::AltRemap("Space")
+*XButton1::Shift
+
+
+; ------------------------------- MYCELARIUM -------------------------------
+
+#HotIf WinActive("ahk_exe Mycelarium.exe")
+
+*Space::LButton
 
 
 ; ------------------------------- NICE DAY FOR FISHING -------------------------------
@@ -628,11 +751,53 @@ $`::Space
 *XButton2::Esc
 
 
+; ------------------------------- PALEO PINES -------------------------------
+
+#HotIf WinActive("ahk_exe Paleo Pines.exe")
+
+*Space::LButton
+*`::Space
++`::`
+
+
+; ------------------------------- PLAN B TERRAFORM -------------------------------
+
+#HotIf WinActive("ahk_exe Plan B Terraform.exe")
+
+*Space::LButton
+*XButton1::Space
+$`::Space
++`::`
+
+
 ; ------------------------------- PLANET CRAFTER -------------------------------
 
 #HotIf WinActive("ahk_exe Planet Crafter.exe")
 
 *r::LButton
+
+
+; ------------------------------- POTATO PLEASE -------------------------------
+
+#HotIf WinActive("ahk_exe PotatoPlease.exe")
+
+*Space::LButton
+*XButton1::g
+$`::Space
++`::`
+
+
+; ------------------------------- RAFT -------------------------------
+
+#HotIf WinActive("ahk_exe Raft.exe")
+
+*Space::LButton
+$`::Space
++`::`
+;$+`::SendEvent "{``}"
+;!`::SendEvent "{Alt up}{``}{Alt down}"
+;~^`::Return
+;~#`::Return
 
 
 ; ------------------------------- REASSEMBLY -------------------------------
@@ -641,6 +806,27 @@ $`::Space
 
 ; Alternate Esc
 *XButton2::Esc
+
+
+; ------------------------------- THE RIFTBREAKER -------------------------------
+
+#HotIf WinActive("ahk_exe riftbreaker_win_release.exe")
+
+*Space::LButton
+$`::Space
++`::`
+
+
+; ------------------------------- RUSTY'S RETIREMENT -------------------------------
+
+#HotIf WinActive("ahk_exe Rusty's Retirement.exe")
+
+*Space::LButton
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
 
 
 ; ------------------------------- SANDUSTRY -------------------------------
@@ -657,6 +843,18 @@ $`::Space
 *XButton1::a
 *XButton2::Esc
 x::Shift
+
+
+; ------------------------------- SIMPLEPLANES -------------------------------
+
+#HotIf WinActive("ahk_exe SimplePlanes.exe")
+
+*Space::LButton
+$`::Space
+!`::SendEvent "{Alt up}{``}{Alt down}"
+~+`::Return
+~^`::Return
+~#`::Return
 
 
 ; --------------------------- SOLAR EXPANSE DEMO ---------------------------
@@ -728,26 +926,6 @@ x::Shift
 *v::m               ; Map
 *b::p               ; Wholesale Panel
 *F2::F5             ; Quicksave
-
-
-; ------------------------------- THE ALTERS -------------------------------
-
-#HotIf WinActive("ahk_exe TheAlters-Win64-Shipping.exe")
-
-; Tilde can't be mapped in-game, so use 'P'
-*`::p
-
-
-; ---------------------------- THE LAST CARETAKER ----------------------------
-
-#HotIf WinActive("ahk_exe VoyageSteam-Win64-Shipping.exe")
-
-;*Space::LButton
-;$`::Space
-;!`::SendEvent "{Alt up}{``}{Alt down}"
-;~+`::Return
-;~^`::Return
-;~#`::Return
 
 
 ; ---------------------------- TOWN TO CITY ----------------------------
@@ -824,7 +1002,10 @@ $`::Space
 
 #HotIf WinActive("ahk_exe VoidTrain-Win64-Shipping.exe")
 
+*Space::LButton
 *XButton1::LShift
+*`::Space
++`::`
 
 
 ; -------------------------- THE WANDERING VILLAGE --------------------------
@@ -871,6 +1052,15 @@ GameSuspendHotkey("ahk_exe X4.exe", "")   ; Disable suspend in this game
 ; Confirmed broken: `(backtick), Insert
 *`::\
 *\::`
+
+
+; ------------------------------- TAVERN MASTER -------------------------------
+
+#HotIf WinActive("ahk_exe Tavern Master.exe")
+
+*Space::LButton
+*XButton1::Space
+*\::Space
 
 
 ; -----------------------------------------------------------------------------------------------

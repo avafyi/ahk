@@ -19,8 +19,9 @@ This repo is a collection of AutoHotkey v2 scripts. Keep edits small and local t
 
 - In the auto-execute section, it records `AutoReloadLastModified := FileGetTime(A_ScriptFullPath, "M")` and starts `SetTimer ReloadOnSave, 1000`.
 - `ReloadOnSave()` checks the current script file's modified time once per second.
-- If the modified time changed, it updates `AutoReloadLastModified` first, then runs AutoHotkey validation hidden with:
-  `RunWait(Format('"{1}" /ErrorStdOut /validate "{2}"', A_AhkPath, A_ScriptFullPath), , "Hide")`
+- If the modified time changed, it updates `AutoReloadLastModified` first, then runs AutoHotkey validation with:
+  `RunWait(Format('"{1}" /ErrorStdOut /validate "{2}"', A_AhkPath, A_ScriptFullPath))`
+- Do not add `"Hide"` to that `RunWait`. `#Warn` warnings (e.g. a stray word like `ss` read as an unassigned variable) still show a dialog despite `/ErrorStdOut`; hidden, it blocks `RunWait` forever and auto-reload silently stops.
 - If validation exits with code `0`, it calls `Reload()`.
 - If validation fails, it runs a visible validation command without `/ErrorStdOut` so the user can see AutoHotkey's error dialog/window instead of reloading a broken script.
 - `A_AhkPath` is the interpreter path for the currently running script, so the self-validation uses the same AutoHotkey version that launched it.

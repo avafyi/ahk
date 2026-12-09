@@ -46,6 +46,9 @@ AltRemapTargetDown := false
 AltRemapAltTabMode := false
 AltTabFocusGui := Gui("+ToolWindow -Caption")
 
+; GameAltTab state covers Alt+Tab in game profiles where physical Alt passes through (no AltRemap).
+GameAltTabActive := false
+
 ; Autoclicker state is intentionally generic so individual games can opt in with different windows,
 ; intervals, buttons, and hold-vs-toggle behavior.
 AutoClicking := false
@@ -58,11 +61,16 @@ AutoClickHoldDuration := 10
 ; disable it with GameSuspendHotkey() from their #HotIf block.
 GameSuspendHotkeys := Map()
 ActiveSuspendHotkey := ""
+SuspendedByGameHotkey := false
+SuspendedGameWindow := 0
 SetTimer UpdateSuspendHotkey, 250
 
 ; Substitute an unassigned key for Ctrl while retaining menu suppression for Alt.
 ; This is a fix for Alt presses occasionally sending a Ctrl press.
 A_MenuMaskKey := "vkE8"
+
+; Paleo Pines: repair stale native E without changing other game profiles.
+PaleoInputGuardStart()
 
 
 ; -----------------------------------------------------------------------------
@@ -79,7 +87,21 @@ A_MenuMaskKey := "vkE8"
 #HotIf IsAltRemapActive()
 *$Tab::AltRemapTabDown()
 *$Tab up::AltRemapTabUp()
+
+; In other game profiles, physical Alt reaches the game. Fullscreen games can hand focus to the next
+; window mid-gesture, which then receives held Alt as a lone Alt press (e.g. VS Code menu bar focus).
+#HotIf IsGameAltTabActive()
+*$Tab::GameAltTabDown()
+*$Tab up::AltRemapTabUp()
 #HotIf
+
+; After the in-game suspend hotkey suspends the script, the next unmodified Enter in a game resumes it.
+; Enter still passes through to the game.
+#SuspendExempt
+#HotIf IsGameSuspendEnterResumeActive()
+~Enter::ResumeGameSuspend()
+#HotIf
+#SuspendExempt False
 
 
 ; -------------------------------------------------------------------------
@@ -193,6 +215,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Cosmoteer.exe")
         || WinActive("ahk_exe Craftomation101.exe")
         || WinActive("ahk_exe Cube Foundry.exe")
+        || WinActive("ahk_exe DarksidersGenesis-Win64-Shipping.exe") ; Darksiders Genesis (ProjectMayhem)
         || WinActive("ahk_exe DaveTheDiver.exe")
         || WinActive("ahk_exe Diablo IV.exe")
         || WinActive("ahk_exe Diplomacy is Not an Option.exe")
@@ -214,6 +237,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Mini Settlers.exe")
         || WinActive("ahk_exe NMS.exe")                         ; No Man's Sky
         || WinActive("ahk_exe Nova Lands.exe")
+        || WinActive("ahk_exe Outpath.exe")
         || WinActive("ahk_exe OxygenNotIncluded.exe")
         || WinActive("ahk_exe PaliaClientSteam-Win63-Shipping.exe")
         ;|| WinActive("ahk_exe Palworld-Win64-Shipping.exe") ; disabled because i need F3 available (instead of suspend)
@@ -361,6 +385,15 @@ $`::Space
 ; High-speed autoclicker
 *XButton1::AutoClickStart("ahk_exe Cube Foundry.exe", 10, false)
 *XButton1 up::AutoClickStop(false)
+
+
+; ---------------------------- DARKSIDERS GENESIS ----------------------------
+
+#HotIf WinActive("ahk_exe DarksidersGenesis-Win64-Shipping.exe")
+
+*Space::LButton
+*`::Space
++`::`
 
 
 ; ------------------------------- DAVE THE DIVER -------------------------------
@@ -723,6 +756,16 @@ $`::Space
 *LAlt::AltRemap("LCtrl")
 
 
+; ------------------------------- OUTPATH -------------------------------
+
+#HotIf WinActive("ahk_exe Outpath.exe")
+
+*Space::AutoClickStart("ahk_exe Outpath.exe", 40, false)
+*Space up::AutoClickStop(false)
+$`::Space
++`::`
+
+
 ; --------------------------- OXYGEN NOT INCLUDED ---------------------------
 
 #HotIf WinActive("ahk_exe OxygenNotIncluded.exe")
@@ -755,10 +798,24 @@ $`::Space
 
 #HotIf WinActive("ahk_exe Paleo Pines.exe")
 
+; Keep physical E as forward (W), but also release stale native E on key-up.
+*e::PaleoForwardKeyDown()
+*e up::PaleoForwardKeyUp()
+
 *Space::LButton
 *`::Space
 +`::`
 
+a::i ; Inventory
+c::i ; Inventory
+q::i ; Inventory
+r::Enter ; Select
+z::m ; Map
+v::j ; Journal
+w::w ; Alternate Forward
+MButton::w ; Alternate Forward
+g::c ; Not sure if used?
+XButton1::Shift
 
 ; ------------------------------- PLAN B TERRAFORM -------------------------------
 
@@ -1194,7 +1251,8 @@ ReloadOnSave() {
 
     AutoReloadLastModified := lastModified
 
-    if RunWait(Format('"{1}" /ErrorStdOut /validate "{2}"', A_AhkPath, A_ScriptFullPath), , "Hide") = 0
+    ; Not hidden: #Warn warnings ignore /ErrorStdOut and show a dialog that would block RunWait forever.
+    if RunWait(Format('"{1}" /ErrorStdOut /validate "{2}"', A_AhkPath, A_ScriptFullPath)) = 0
         Reload()
     else
         Run Format('"{1}" /validate "{2}"', A_AhkPath, A_ScriptFullPath)
@@ -1203,7 +1261,11 @@ ReloadOnSave() {
 ; Keeps exactly one context-sensitive suspend hotkey registered. Hotkey definitions are updated by
 ; timer instead of static #HotIf entries so games can override or disable the default F3 behavior.
 UpdateSuspendHotkey() {
-    global ActiveSuspendHotkey
+    global ActiveSuspendHotkey, SuspendedByGameHotkey
+
+    ; Suspend can also be cleared from the tray menu; forget stale game-suspend state.
+    if !A_IsSuspended
+        SuspendedByGameHotkey := false
 
     suspendHotkey := GetActiveSuspendHotkey()
     if suspendHotkey = ActiveSuspendHotkey
@@ -1242,7 +1304,28 @@ GetActiveSuspendHotkey() {
 }
 
 ToggleSuspend(*) {
+    global SuspendedByGameHotkey, SuspendedGameWindow
+
     Suspend()
+    SuspendedByGameHotkey := A_IsSuspended
+    SuspendedGameWindow := A_IsSuspended ? WinExist("A") : 0
+}
+
+; The suspending window is also accepted because games with !CaretGetPos() guards drop out of the
+; game list while a text field (such as chat) has focus.
+IsGameSuspendEnterResumeActive() {
+    global SuspendedByGameHotkey, SuspendedGameWindow
+
+    return SuspendedByGameHotkey && A_IsSuspended
+        && (SuspendedGameWindow && WinActive("ahk_id " SuspendedGameWindow) || IsESDFGame() || IsOtherGame())
+}
+
+ResumeGameSuspend(*) {
+    global SuspendedByGameHotkey, SuspendedGameWindow
+
+    SuspendedByGameHotkey := false
+    SuspendedGameWindow := 0
+    Suspend(false)
 }
 
 ; Starts clicking button at interval while the optional windowTitle remains active.
@@ -1381,6 +1464,41 @@ AltRemapTabUp() {
     SendEvent "{Blind}{Tab up}"
 }
 
+; #HotIf guard for Alt+Tab in game profiles that leave physical Alt alone. Ctrl+Alt+Tab stays native.
+IsGameAltTabActive() {
+    global GameAltTabActive
+    return GameAltTabActive
+        || GetKeyState("LAlt", "P") && !GetKeyState("Ctrl", "P") && (IsESDFGame() || IsOtherGame())
+}
+
+; Same handoff as AltRemapTabDown(), but the user's physical Alt is already held: move focus to the
+; invisible tool window first so Alt repeats/release can never land in whatever the game yields to.
+GameAltTabDown() {
+    global GameAltTabActive, AltTabFocusGui
+    Critical
+
+    if !GameAltTabActive {
+        GameAltTabActive := true
+        AltTabFocusGui.Show("x-32000 y-32000 w1 h1")
+        SetTimer GameAltTabRelease, 10
+        SendEvent "{Blind}{Tab}"
+    }
+
+    SendEvent "{Blind}{Tab down}"
+}
+
+; Ends the GameAltTab gesture once physical Alt is released and the switcher has taken over.
+GameAltTabRelease() {
+    global GameAltTabActive, AltTabFocusGui
+
+    if GetKeyState("LAlt", "P")
+        return
+
+    SetTimer GameAltTabRelease, 0
+    AltTabFocusGui.Hide()
+    GameAltTabActive := false
+}
+
 ; Sends a remap target that may be a chord like "Ctrl+LButton". Keys go down in written order
 ; and come up in reverse order so modifiers wrap the final key cleanly.
 SendAltRemapTarget(target, direction) {
@@ -1423,4 +1541,127 @@ XButton1Toggle() {
         SendEvent "{blind}{XButton1 down}"
     else
         SendEvent "{blind}{XButton1 up}"
+}
+; ---------------- PALEO PINES INPUT RELEASE GUARD ----------------
+; AHK v2 helper block copied into ESDF-remap.ahk by the reviewed narrow edit.
+; Call PaleoInputGuardStart() in auto-execute, before the first hotkey.
+; Paleo-only hotkeys: *e::PaleoForwardKeyDown(), *e up::PaleoForwardKeyUp().
+
+PaleoInputGuardStart() {
+    global PaleoInputState := {
+        Focused: false, Suspended: A_IsSuspended, PhysicalE: false,
+        ForwardHeld: false, Failed: false, NextOrphan: 0,
+        LogWindow: A_TickCount, LogEvents: 0, LogSuppressed: 0
+    }
+    try {
+        InstallKeybdHook()
+        SetTimer PaleoInputGuardTick, 50
+        PaleoInputLog("INIT version=1; interval=50ms; profile=E->W,R->Enter; log=" A_Temp "\PaleoPines-AHK-input.log")
+        PaleoInputLog("READY explicit-E-release; cleanup=forward-up/focus-entry/resume/orphan; native-E-allowed-while-suspended")
+    } catch as err {
+        PaleoInputFail("initialization", err)
+    }
+}
+
+; Pure decision function: tests exercise safety boundaries without sending input.
+PaleoInputReleaseReason(focused, suspended, physicalE, logicalE, wasFocused, wasSuspended, wasPhysicalE) {
+    if !focused || suspended
+        return ""
+    if !wasFocused
+        return "focus-entry"
+    if wasSuspended
+        return "resume"
+    if wasPhysicalE && !physicalE
+        return "forward-release-poll"
+    if !physicalE && logicalE
+        return "orphan-E"
+    return ""
+}
+
+PaleoInputGuardTick() {
+    global PaleoInputState
+    if PaleoInputState.Failed
+        return
+    try {
+        Critical
+        focused := !!WinActive("ahk_exe Paleo Pines.exe")
+        suspended := A_IsSuspended
+        physicalE := GetKeyState("e", "P")
+        logicalE := GetKeyState("e")
+        if (focused || PaleoInputState.Focused) && (focused != PaleoInputState.Focused || suspended != PaleoInputState.Suspended)
+            PaleoInputLog("MODE focused=" focused "; suspended=" suspended "; EPhysical=" physicalE "; ELogical=" logicalE)
+        reason := PaleoInputReleaseReason(focused, suspended, physicalE, logicalE,
+            PaleoInputState.Focused, PaleoInputState.Suspended, PaleoInputState.PhysicalE)
+        PaleoInputState.Focused := focused
+        PaleoInputState.Suspended := suspended
+        PaleoInputState.PhysicalE := physicalE
+        if reason != "" && (reason != "orphan-E" || A_TickCount >= PaleoInputState.NextOrphan)
+            PaleoInputReleaseE(reason)
+    } catch as err {
+        PaleoInputFail("timer", err)
+    }
+}
+
+PaleoForwardKeyDown() {
+    global PaleoInputState
+    ; Preserve the existing shared movement behaviour, including key repeats.
+    SendEvent "{Blind}{w down}"
+    if !PaleoInputState.ForwardHeld {
+        PaleoInputState.ForwardHeld := true
+        PaleoInputLog("FORWARD down; EPhysical=" GetKeyState("e", "P") "; ELogical=" GetKeyState("e"))
+    }
+}
+
+PaleoForwardKeyUp() {
+    global PaleoInputState
+    SendEvent "{Blind}{w up}"
+    PaleoInputState.ForwardHeld := false
+    PaleoInputReleaseE("forward-key-up")
+}
+
+PaleoInputReleaseE(reason) {
+    global PaleoInputState
+    ; Recheck focus/suspension immediately before input. Only release E, never
+    ; synthesize a press, cancel mouse buttons, or clear other games' keys.
+    if PaleoInputState.Failed || A_IsSuspended || !WinActive("ahk_exe Paleo Pines.exe")
+        return
+    try {
+        physicalE := GetKeyState("e", "P")
+        logicalE := GetKeyState("e")
+        SendEvent "{Blind}{e up}"
+        PaleoInputState.NextOrphan := A_TickCount + 250
+        PaleoInputLog("RELEASE reason=" reason "; EPhysical=" physicalE "; ELogicalBefore=" logicalE "; ELogicalAfter=" GetKeyState("e"))
+    } catch as err {
+        PaleoInputFail("release", err)
+    }
+}
+
+PaleoInputFail(route, err) {
+    global PaleoInputState
+    if PaleoInputState.Failed
+        return
+    PaleoInputState.Failed := true
+    SetTimer PaleoInputGuardTick, 0
+    PaleoInputLog("FAILURE route=" route "; FALLBACK original E->W movement only; " StrReplace(StrReplace(err.Message, "`r", " "), "`n", " "), true)
+}
+
+PaleoInputLog(message, important := false) {
+    global PaleoInputState
+    ; Temporary transition logs, never a record every timer tick. Budget renews
+    ; each minute so a later recurrence still has evidence. Logging cannot break
+    ; movement if the temp file is unavailable.
+    try {
+        if A_TickCount - PaleoInputState.LogWindow >= 60000 {
+            if PaleoInputState.LogSuppressed
+                FileAppend("[Paleo.AHK] BUDGET renewed; suppressed=" PaleoInputState.LogSuppressed "`n", A_Temp "\PaleoPines-AHK-input.log", "UTF-8")
+            PaleoInputState.LogWindow := A_TickCount
+            PaleoInputState.LogEvents := PaleoInputState.LogSuppressed := 0
+        }
+        if !important && PaleoInputState.LogEvents >= 120 {
+            PaleoInputState.LogSuppressed += 1
+            return
+        }
+        PaleoInputState.LogEvents += 1
+        FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss") " [Paleo.AHK] " message "`n", A_Temp "\PaleoPines-AHK-input.log", "UTF-8")
+    }
 }

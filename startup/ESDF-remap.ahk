@@ -46,9 +46,6 @@ AltRemapTargetDown := false
 AltRemapAltTabMode := false
 AltTabFocusGui := Gui("+ToolWindow -Caption")
 
-; GameAltTab state covers Alt+Tab in game profiles where physical Alt passes through (no AltRemap).
-GameAltTabActive := false
-
 ; Autoclicker state is intentionally generic so individual games can opt in with different windows,
 ; intervals, buttons, and hold-vs-toggle behavior.
 AutoClicking := false
@@ -84,14 +81,9 @@ PaleoInputGuardStart()
 #SuspendExempt False                                                                                                                                     
 
 ; Allow context-specific Alt remaps to keep normal Alt+Tab behavior without sending Alt to the game.
+; Games without an AltRemap are left alone so they get native Windows Alt+Tab.
 #HotIf IsAltRemapActive()
 *$Tab::AltRemapTabDown()
-*$Tab up::AltRemapTabUp()
-
-; In other game profiles, physical Alt reaches the game. Fullscreen games can hand focus to the next
-; window mid-gesture, which then receives held Alt as a lone Alt press (e.g. VS Code menu bar focus).
-#HotIf IsGameAltTabActive()
-*$Tab::GameAltTabDown()
 *$Tab up::AltRemapTabUp()
 #HotIf
 
@@ -247,6 +239,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Rusty's Retirement.exe")
         || WinActive("ahk_exe Sandustry.exe")
         || WinActive("ahk_exe Schedule I.exe")
+        || WinActive("ahk_exe scrapscrap.exe")
         || WinActive("ahk_exe Shadow Tactics.exe")
         || WinActive("ahk_exe shapez 1.exe")
         || WinActive("ahk_exe Sniper4_dx12.exe")
@@ -1462,41 +1455,6 @@ AltRemapTabDown() {
 ; Completes the forwarded Tab key-up while AltRemap() remains responsible for releasing real Alt.
 AltRemapTabUp() {
     SendEvent "{Blind}{Tab up}"
-}
-
-; #HotIf guard for Alt+Tab in game profiles that leave physical Alt alone. Ctrl+Alt+Tab stays native.
-IsGameAltTabActive() {
-    global GameAltTabActive
-    return GameAltTabActive
-        || GetKeyState("LAlt", "P") && !GetKeyState("Ctrl", "P") && (IsESDFGame() || IsOtherGame())
-}
-
-; Same handoff as AltRemapTabDown(), but the user's physical Alt is already held: move focus to the
-; invisible tool window first so Alt repeats/release can never land in whatever the game yields to.
-GameAltTabDown() {
-    global GameAltTabActive, AltTabFocusGui
-    Critical
-
-    if !GameAltTabActive {
-        GameAltTabActive := true
-        AltTabFocusGui.Show("x-32000 y-32000 w1 h1")
-        SetTimer GameAltTabRelease, 10
-        SendEvent "{Blind}{Tab}"
-    }
-
-    SendEvent "{Blind}{Tab down}"
-}
-
-; Ends the GameAltTab gesture once physical Alt is released and the switcher has taken over.
-GameAltTabRelease() {
-    global GameAltTabActive, AltTabFocusGui
-
-    if GetKeyState("LAlt", "P")
-        return
-
-    SetTimer GameAltTabRelease, 0
-    AltTabFocusGui.Hide()
-    GameAltTabActive := false
 }
 
 ; Sends a remap target that may be a chord like "Ctrl+LButton". Keys go down in written order

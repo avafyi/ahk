@@ -163,6 +163,7 @@ IsESDFGame() {
         || WinActive("ahk_exe OuterWilds.exe")
         || WinActive("ahk_exe Paleo Pines.exe")
         || WinActive("ahk_exe PenDriverPro-Win63-Shipping.exe")
+        || WinActive("ahk_exe P5R.exe")                         ; Persona 5 Royal
         || WinActive("ahk_exe Plan B Terraform.exe")
         || WinActive("ahk_exe Plasma.exe")
         || WinActive("ahk_exe PotatoPlease.exe")
@@ -227,6 +228,7 @@ IsOtherGame() {
         || WinActive("ahk_exe Mindustry.exe")
         || WinActive("ahk_exe MrPrepper.exe")
         || WinActive("ahk_exe Mini Settlers.exe")
+        || WinActive("ahk_exe No Asteroids.exe")
         || WinActive("ahk_exe NMS.exe")                         ; No Man's Sky
         || WinActive("ahk_exe Nova Lands.exe")
         || WinActive("ahk_exe Outpath.exe")
@@ -731,6 +733,15 @@ $`::Space
 
 *Space::Shift   ; Sprint
 *a::Space       ; Jump
+
+
+; ------------------------------- NO ASTEROIDS -------------------------------
+
+#HotIf WinActive("ahk_exe No Asteroids.exe")
+
+*Space::LButton
+*`::Space
++`::`
 
 
 ; ------------------------------- NO MAN'S SKY -------------------------------
